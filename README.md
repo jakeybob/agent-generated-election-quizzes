@@ -9,3 +9,5 @@ Prompt for both was:
 > Research their policies, manifesto and political stances. Store this info in both csv and markdown files.
 >
 > Construct a web based quiz which asks appropriate questions (maximum 40 questions) and then shows the user a ranked list of who they most closely align with (with appropriate plots, tables, diagrams etc), and allows the user to export / share this info.
+
+(to run, just download and open `Claude/quiz.hmtl` or `Codex/index.html` in a browser)
