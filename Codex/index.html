@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>West Scotland 2026 Quiz</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Scottish Parliament 2026</p>
+          <h1>West Scotland Region policy alignment quiz</h1>
+          <p class="lede">
+            Answer up to 24 questions, compare your views with the parties standing on the regional ballot,
+            and export or share the result. The scoring model penalises sparse evidence so lightly documented
+            entrants do not get overrated.
+          </p>
+          <div class="hero-meta">
+            <span>Election date: 7 May 2026</span>
+            <span>Region: West Scotland</span>
+            <span>Data snapshot: 19 April 2026</span>
+          </div>
+        </div>
+        <div class="hero-panel">
+          <h2>What this includes</h2>
+          <ul id="methodology-list"></ul>
+        </div>
+      </header>
+
+      <main class="main-grid">
+        <section class="card controls">
+          <div class="card-header">
+            <h2>Your answers</h2>
+            <p id="progress-text">0 of 24 answered</p>
+          </div>
+          <div class="control-row">
+            <button id="show-results" class="button button-primary">Show my matches</button>
+            <button id="reset-answers" class="button button-ghost">Reset answers</button>
+          </div>
+          <div class="control-row">
+            <button id="copy-link" class="button button-secondary">Copy share link</button>
+            <button id="share-result" class="button button-secondary">Share</button>
+          </div>
+          <div class="control-row">
+            <button id="download-csv" class="button button-ghost">Download results CSV</button>
+            <button id="download-md" class="button button-ghost">Download results Markdown</button>
+            <button id="print-result" class="button button-ghost">Print / Save PDF</button>
+          </div>
+          <p id="status-message" class="status-message" aria-live="polite"></p>
+        </section>
+
+        <section class="card questions-card">
+          <div class="card-header">
+            <h2>Questions</h2>
+            <p>You can skip any that are not important to you.</p>
+          </div>
+          <div id="questions" class="questions-grid"></div>
+        </section>
+
+        <section class="card results-card">
+          <div class="card-header">
+            <h2>Results</h2>
+            <p id="results-summary">Answer at least 8 questions to generate a robust ranking.</p>
+          </div>
+          <div id="results-empty" class="empty-state">
+            Results will appear here once you answer enough questions.
+          </div>
+          <div id="results-content" class="results-content hidden">
+            <div class="top-match">
+              <div>
+                <p class="eyebrow">Top match</p>
+                <h3 id="top-match-name">-</h3>
+                <p id="top-match-summary"></p>
+              </div>
+              <div class="score-pill">
+                <span id="top-match-score">0%</span>
+                <small id="top-match-coverage">coverage 0%</small>
+              </div>
+            </div>
+
+            <div class="visuals-grid">
+              <div class="visual card visual-inner">
+                <h3>Ranked bar chart</h3>
+                <div id="bar-chart" class="bar-chart"></div>
+              </div>
+              <div class="visual card visual-inner">
+                <h3>Issue radar</h3>
+                <div id="radar-chart" class="radar-chart"></div>
+              </div>
+            </div>
+
+            <div class="visual card visual-inner">
+              <h3>Comparison table</h3>
+              <div class="table-wrap">
+                <table id="results-table">
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Party</th>
+                      <th>Match</th>
+                      <th>Coverage</th>
+                      <th>Evidence</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="visual card visual-inner">
+              <h3>Issue heatmap</h3>
+              <div id="issue-matrix" class="issue-matrix"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card sources-card">
+          <div class="card-header">
+            <h2>Data notes</h2>
+            <p>The CSV and Markdown files in <code>data/</code> hold the same research base used by the quiz.</p>
+          </div>
+          <div id="unranked-list" class="unranked-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./data/quiz-data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
