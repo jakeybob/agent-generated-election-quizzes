@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>West Scotland 2026 — Who Should I Vote For?</title>
+<style>
+  :root{
+    --bg:#0b1220; --panel:#141e33; --panel2:#1b2744; --ink:#e8ecf5; --muted:#9aa6bf;
+    --accent:#3ea6ff; --accent2:#7c5cff; --good:#34d399; --warn:#fbbf24; --bad:#ef4444;
+    --border:#27324f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+  .wrap{max-width:920px;margin:0 auto;padding:24px 20px 80px}
+  h1{font-size:28px;margin:0 0 6px}
+  h2{font-size:20px;margin:22px 0 10px}
+  h3{font-size:16px;margin:16px 0 8px}
+  p{margin:8px 0}
+  .sub{color:var(--muted);font-size:14px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 4px 24px rgba(0,0,0,.2)}
+  .panel.alt{background:var(--panel2)}
+  button{cursor:pointer;font-family:inherit;font-size:14px;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--ink);transition:all .15s}
+  button:hover{border-color:var(--accent);background:#1f2c4d}
+  button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:0;color:#fff;font-weight:600}
+  button.primary:hover{transform:translateY(-1px);filter:brightness(1.08)}
+  button.ghost{background:transparent}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .row.spread{justify-content:space-between}
+  .progress{height:8px;background:#0f1831;border-radius:4px;overflow:hidden;margin:10px 0}
+  .progress > div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+  .qtext{font-size:22px;font-weight:600;margin:12px 0 20px;min-height:60px}
+  .answers{display:grid;grid-template-columns:1fr;gap:10px}
+  .answers button{text-align:left;padding:14px 16px;font-size:15px}
+  .answers button[data-v="-2"]:hover,.answers button.sel[data-v="-2"]{border-color:var(--bad);background:#3a1a22}
+  .answers button[data-v="-1"]:hover,.answers button.sel[data-v="-1"]{border-color:#f97316;background:#36221a}
+  .answers button[data-v="0"]:hover,.answers button.sel[data-v="0"]{border-color:var(--muted);background:#252d44}
+  .answers button[data-v="1"]:hover,.answers button.sel[data-v="1"]{border-color:#10b981;background:#132d24}
+  .answers button[data-v="2"]:hover,.answers button.sel[data-v="2"]{border-color:var(--good);background:#0e3a2c}
+  .answers button.skip{color:var(--muted)}
+  .rank{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;padding:10px 12px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;margin:6px 0}
+  .rank.top{border-color:var(--accent);box-shadow:0 0 0 2px rgba(62,166,255,.18)}
+  .rank .num{font-weight:700;color:var(--muted)}
+  .rank.top .num{color:var(--accent)}
+  .rank .bar{position:relative;height:10px;background:#0f1831;border-radius:5px;overflow:hidden;margin-top:4px}
+  .rank .bar > div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:5px}
+  .rank .name{font-weight:600}
+  .rank .short{color:var(--muted);font-size:12px;margin-left:6px}
+  .rank .pct{font-weight:700;min-width:56px;text-align:right;color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .tag{display:inline-block;font-size:11px;padding:2px 6px;border-radius:10px;background:#0f1831;color:var(--muted);margin:1px 3px 1px 0}
+  .chip{display:inline-block;font-size:12px;padding:3px 8px;border-radius:12px;border:1px solid var(--border);color:var(--ink);background:#0f1831;margin:2px}
+  .chip.me{background:#0e3a2c;border-color:var(--good);color:var(--good)}
+  .chip.strong{background:#3a1a22;border-color:var(--bad);color:var(--bad)}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin:10px 0}
+  .legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+  .muted{color:var(--muted)}
+  .hidden{display:none !important}
+  details{margin:8px 0;background:#0f1831;border:1px solid var(--border);border-radius:8px;padding:8px 12px}
+  details summary{cursor:pointer;font-weight:600}
+  a{color:var(--accent)}
+  .footer{color:var(--muted);font-size:12px;text-align:center;margin-top:30px}
+  .print-only{display:none}
+  @media print{
+    body{background:#fff;color:#111}
+    .panel{background:#fff;border:1px solid #ccc;box-shadow:none}
+    .rank{background:#f6f8fc;border:1px solid #ddd}
+    .rank .pct{color:#1850b0}
+    .no-print{display:none !important}
+    .print-only{display:block}
+    a{color:#1850b0}
+  }
+  @media (max-width:600px){
+    .qtext{font-size:18px}
+    h1{font-size:22px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <!-- INTRO -->
+  <section id="intro" class="panel">
+    <h1>West Scotland 2026 — Who Should I Vote For?</h1>
+    <p class="sub">A policy-matching quiz for the Scottish Parliament regional ballot on <strong>Thursday 7 May 2026</strong>. 25 questions, takes about 4 minutes. Your answers stay in your browser.</p>
+    <p>Answer each statement on a five-point scale. At the end you'll see a ranked list of the 17 parties and 3 independents standing on the West Scotland regional list, with charts and an issue-by-issue breakdown.</p>
+    <div class="row no-print">
+      <button class="primary" onclick="startQuiz()">Start quiz →</button>
+      <button class="ghost" onclick="showResults(true)">Skip to example results</button>
+    </div>
+    <p class="sub" style="margin-top:18px">Data compiled from party manifestos and Electoral Commission nominations. Party positions are scored −2 to +2 per policy; independent candidates default to neutral unless a public platform is available.</p>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="panel hidden">
+    <div class="row spread">
+      <div class="sub" id="qcount">Question 1 of 25</div>
+      <div class="row">
+        <button class="ghost" onclick="back()" id="backBtn">← Back</button>
+      </div>
+    </div>
+    <div class="progress"><div id="prog" style="width:4%"></div></div>
+    <div class="qtext" id="qtext">…</div>
+    <div class="answers">
+      <button data-v="2" onclick="answer(2)">Strongly agree</button>
+      <button data-v="1" onclick="answer(1)">Agree</button>
+      <button data-v="0" onclick="answer(0)">Neutral / not sure</button>
+      <button data-v="-1" onclick="answer(-1)">Disagree</button>
+      <button data-v="-2" onclick="answer(-2)">Strongly disagree</button>
+      <button class="skip" onclick="answer(null)">Skip — this issue doesn't matter to me</button>
+    </div>
+    <p class="sub" id="qhint" style="margin-top:14px"></p>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="panel hidden">
+    <div class="row spread">
+      <h1 style="margin:0">Your results</h1>
+      <div class="row no-print">
+        <button onclick="restart()">↺ Retake</button>
+        <button onclick="exportCSV()">⇣ CSV</button>
+        <button onclick="exportJSON()">⇣ JSON</button>
+        <button onclick="copyShareLink()">🔗 Share link</button>
+        <button onclick="window.print()">🖨 Print / PDF</button>
+      </div>
+    </div>
+    <p class="sub" id="summary">…</p>
+
+    <h2>Ranked match</h2>
+    <div id="rankList"></div>
+
+    <h2>Match by party</h2>
+    <div id="barChart"></div>
+
+    <h2>How you compare on each issue <span class="sub" id="radarLegend"></span></h2>
+    <div id="radarChart"></div>
+
+    <h2>Issue-by-issue breakdown with your top pick</h2>
+    <div id="issueTable"></div>
+
+    <h2>Your answers</h2>
+    <details><summary>Show all 25 answers</summary><div id="answerTable"></div></details>
+
+    <p class="sub" style="margin-top:24px">This tool is informational. It does not predict election outcomes and is not affiliated with any party. Policy scoring is an editorial simplification based on published manifestos and party literature; for detail, read the full manifestos linked in the markdown summary.</p>
+    <div class="print-only">
+      <hr><p style="font-size:11px">Generated by the West Scotland 2026 policy-match quiz.</p>
+    </div>
+  </section>
+
+  <div class="footer no-print">West Scotland 2026 regional ballot · 20 choices · 7 regional MSPs elected by AMS</div>
+</div>
+
+<script>
+/* ----------------------------------------------------------------
+   DATA: parties, policies, questions
+---------------------------------------------------------------- */
+
+const ISSUES = [
+  {id:"indep",        label:"Scottish independence"},
+  {id:"eu",           label:"Rejoin the EU"},
+  {id:"tax_rich",     label:"Tax the highest earners more"},
+  {id:"tax_cut",      label:"Cut the basic rate of income tax"},
+  {id:"oil_gas",      label:"New North Sea oil & gas"},
+  {id:"net_zero",     label:"Accelerate Net Zero"},
+  {id:"trident",      label:"Remove Trident from the Clyde"},
+  {id:"immigration",  label:"Tighter immigration controls"},
+  {id:"gender_sid",   label:"Gender self-identification"},
+  {id:"drugs",        label:"Decriminalise drugs / safer-consumption rooms"},
+  {id:"council_tax",  label:"Replace the council tax"},
+  {id:"nhs_private",  label:"More private provision in NHS"},
+  {id:"free_uni",     label:"Keep free university tuition"},
+  {id:"rent_ctrl",    label:"Rent controls on private landlords"},
+  {id:"free_bus",     label:"Universal free bus travel"},
+  {id:"road_build",   label:"Dual the A9 & A96"},
+  {id:"monarchy",     label:"Abolish the monarchy"},
+  {id:"unions",       label:"Strengthen unions & workers' rights"},
+  {id:"public_own",   label:"Public ownership of rail / water / energy"},
+  {id:"abortion",     label:"Restrict access to abortion"},
+  {id:"conv_therapy", label:"Ban conversion therapy"},
+  {id:"soc_housing",  label:"Big expansion of social housing"},
+  {id:"defence",      label:"Increase defence spending"},
+  {id:"two_child",    label:"Keep the two-child benefit cap"},
+  {id:"min_wage",     label:"Substantially raise the minimum wage"}
+];
+
+const QUESTIONS = [
+  {id:"indep",        text:"Scotland should become an independent country.",  hint:"A core divide: SNP / Greens / SSP / ALS support; Labour / Tories / Lib Dems / Reform oppose."},
+  {id:"eu",           text:"Scotland should rejoin the European Union.",       hint:"Lib Dems and Greens strongly for; Reform, UKIP and Socialist Labour strongly against."},
+  {id:"tax_rich",     text:"Higher earners should pay substantially more income tax.", hint:""},
+  {id:"tax_cut",      text:"The basic rate of income tax in Scotland should be cut.", hint:"Scottish Conservatives, Reform and Libertarians push hardest for cuts."},
+  {id:"oil_gas",      text:"New oil and gas licences should be granted in the North Sea.", hint:""},
+  {id:"net_zero",     text:"Scotland should accelerate its progress to Net Zero, even if it costs more in the short term.", hint:""},
+  {id:"trident",      text:"Trident nuclear weapons should be removed from the Clyde.", hint:""},
+  {id:"immigration",  text:"Immigration to the UK should be much more tightly controlled.", hint:""},
+  {id:"gender_sid",   text:"Trans people should be able to self-identify their legal gender.", hint:""},
+  {id:"drugs",        text:"Scotland should decriminalise drug possession and open safer-consumption rooms.", hint:""},
+  {id:"council_tax",  text:"The council tax should be replaced with a property/income-based system.", hint:""},
+  {id:"nhs_private",  text:"More private providers should be used inside the NHS to cut waiting times.", hint:""},
+  {id:"free_uni",     text:"University tuition should remain free for Scottish students.", hint:""},
+  {id:"rent_ctrl",    text:"Rent controls should be imposed on private landlords.", hint:""},
+  {id:"free_bus",     text:"All bus travel in Scotland should be free, funded by government.", hint:""},
+  {id:"road_build",   text:"The A9 and A96 should be fully dualled.", hint:"Greens notably oppose this on climate grounds."},
+  {id:"monarchy",     text:"The United Kingdom should abolish the monarchy.", hint:""},
+  {id:"unions",       text:"Trade unions and workers' rights should be significantly strengthened.", hint:""},
+  {id:"public_own",   text:"Rail, water and energy should be in public ownership.", hint:""},
+  {id:"abortion",     text:"Access to abortion should be more restrictive than it is today.", hint:""},
+  {id:"conv_therapy", text:"Scotland should ban conversion therapy.", hint:""},
+  {id:"soc_housing",  text:"Scotland needs a large expansion of social and council housing.", hint:""},
+  {id:"defence",      text:"UK defence spending should rise substantially.", hint:""},
+  {id:"two_child",    text:"The two-child cap on benefits should be kept in place.", hint:""},
+  {id:"min_wage",     text:"The minimum wage should be substantially increased, towards £15 an hour.", hint:""}
+];
+
+// Party scores: -2..+2 per issue. Order must match ISSUES above.
+// Color is used in charts/bars.
+const PARTIES = [
+  {name:"Scottish National Party",                 short:"SNP",    color:"#F9D342", scores:[2,2,1,0,-1,1,2,-1,1,2,1,-1,2,1,1,1,0,1,1,-1,2,1,0,-2,1]},
+  {name:"Scottish Labour Party",                   short:"Labour", color:"#E4003B", scores:[-2,1,1,1,-1,1,-2,0,0,0,1,0,1,1,0,1,-1,1,1,-1,2,2,1,-1,2]},
+  {name:"Scottish Conservative & Unionist Party",  short:"Con",    color:"#0087DC", scores:[-2,-1,-1,2,1,-1,-2,1,-1,-1,0,1,0,-1,-1,2,-2,-1,-1,0,0,0,2,2,0]},
+  {name:"Scottish Liberal Democrats",              short:"LibDem", color:"#FAA61A", scores:[-2,2,1,0,-1,2,-1,-1,1,1,2,0,1,0,0,0,-1,1,0,-1,2,1,-2,1,1]},
+  {name:"Scottish Green Party",                    short:"Green",  color:"#59A95A", scores:[2,2,2,-2,-2,2,2,-2,2,2,2,-2,2,2,2,-2,1,2,2,-2,2,2,-1,-2,2]},
+  {name:"Reform UK",                               short:"Reform", color:"#12B6CF", scores:[-2,-2,-1,2,2,-2,-2,2,-2,-1,-1,1,0,-1,-1,2,-2,-1,-1,0,-1,0,2,2,0]},
+  {name:"Alliance to Liberate Scotland",           short:"ALS",    color:"#4A90E2", scores:[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},
+  {name:"Independence for Scotland Party",         short:"ISP",    color:"#6C5CE7", scores:[2,-1,0,0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},
+  {name:"Independent Green Voice",                 short:"IGV",    color:"#7FAB4F", scores:[0,-1,1,0,1,-1,1,1,-2,-1,0,-1,1,1,0,-1,-1,1,1,1,-1,2,0,0,1]},
+  {name:"Scottish Common Party",                   short:"SCP",    color:"#008080", scores:[2,2,1,0,0,1,1,0,0,0,0,-1,1,1,0,0,0,1,1,-1,1,2,0,-1,1]},
+  {name:"Scottish Family Party — Pro-Life",        short:"SFP",    color:"#8B0000", scores:[0,-1,0,1,1,-1,0,1,-2,-2,0,0,0,0,0,0,-1,0,0,2,-2,0,0,1,0]},
+  {name:"Scottish Libertarian Party",              short:"Libt",   color:"#FFD700", scores:[2,-2,-2,2,1,-2,0,-1,1,2,-2,2,-2,-2,-2,1,0,-1,-2,0,-1,-2,0,0,-2]},
+  {name:"Scottish Socialist Party",                short:"SSP",    color:"#C00000", scores:[2,0,2,-2,-2,2,2,-2,1,2,2,-2,2,2,2,0,2,2,2,-2,2,2,-2,-2,2]},
+  {name:"Socialist Labour Party",                  short:"SLP",    color:"#A52A2A", scores:[-1,-2,2,-1,1,-1,1,0,-1,0,1,-2,2,2,1,0,0,2,2,0,0,2,0,-2,2]},
+  {name:"The Scottish Liberal Party",              short:"SLibP",  color:"#DAA520", scores:[-1,1,0,1,0,1,0,0,0,0,0,0,1,0,0,0,-1,0,0,0,0,1,0,0,0]},
+  {name:"UK Independence Party",                   short:"UKIP",   color:"#70147A", scores:[-2,-2,-1,2,1,-2,-2,2,-2,-1,-1,0,0,-1,-1,1,-2,-1,0,1,-1,0,2,2,0]},
+  {name:"Alliance for Democracy and Freedom",      short:"ADF",    color:"#C0C0C0", scores:[0,-1,0,0,2,-1,0,1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},
+  {name:"Independent — William Wallace",           short:"Wallace", color:"#999", scores:Array(25).fill(0), independent:true},
+  {name:"Independent — Paddy McCarthy",            short:"McCarthy",color:"#999", scores:Array(25).fill(0), independent:true},
+  {name:"Independent — Paul Mack",                 short:"Mack",   color:"#999", scores:Array(25).fill(0), independent:true}
+];
+
+/* ----------------------------------------------------------------
+   STATE
+---------------------------------------------------------------- */
+let answers = new Array(QUESTIONS.length).fill(undefined); // undefined=not answered, null=skipped, -2..2=answered
+let idx = 0;
+
+/* ----------------------------------------------------------------
+   FLOW
+---------------------------------------------------------------- */
+function startQuiz(){
+  document.getElementById("intro").classList.add("hidden");
+  document.getElementById("results").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  idx = 0;
+  renderQ();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderQ(){
+  const q = QUESTIONS[idx];
+  document.getElementById("qcount").textContent = `Question ${idx+1} of ${QUESTIONS.length}`;
+  document.getElementById("qtext").textContent = q.text;
+  document.getElementById("qhint").textContent = q.hint || "";
+  document.getElementById("prog").style.width = ((idx)/QUESTIONS.length*100)+"%";
+  document.getElementById("backBtn").style.visibility = idx>0 ? "visible" : "hidden";
+  // Mark previously chosen if any
+  document.querySelectorAll(".answers button").forEach(b=>b.classList.remove("sel"));
+  const prev = answers[idx];
+  if(prev!==undefined && prev!==null){
+    const btn = document.querySelector(`.answers button[data-v="${prev}"]`);
+    if(btn) btn.classList.add("sel");
+  }
+}
+function answer(v){
+  answers[idx] = v;
+  if(idx < QUESTIONS.length - 1){
+    idx++;
+    renderQ();
+  } else {
+    showResults(false);
+  }
+}
+function back(){
+  if(idx>0){ idx--; renderQ(); }
+}
+function restart(){
+  answers = new Array(QUESTIONS.length).fill(undefined);
+  idx = 0;
+  document.getElementById("results").classList.add("hidden");
+  document.getElementById("intro").classList.remove("hidden");
+  // clear URL hash
+  history.replaceState(null,"",location.pathname+location.search);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ----------------------------------------------------------------
+   SCORING
+---------------------------------------------------------------- */
+function computeMatches(){
+  const considered = QUESTIONS.map((_,i)=>answers[i]).map((a,i)=>a===null||a===undefined?null:{i,a});
+  const valid = considered.filter(x=>x!==null);
+  return PARTIES.map(p=>{
+    let total=0, count=0, agreeCount=0, disagreeCount=0, strongAgree=0, strongDisagree=0;
+    const perIssue = [];
+    valid.forEach(({i,a})=>{
+      const ps = p.scores[i];
+      const dist = Math.abs(a - ps);       // 0..4
+      const sim  = 1 - dist/4;              // 1..0
+      total += sim;
+      count += 1;
+      if(Math.sign(a)!==0 && Math.sign(ps)!==0){
+        if(Math.sign(a)===Math.sign(ps)){
+          agreeCount++;
+          if(Math.abs(a)===2 && Math.abs(ps)===2) strongAgree++;
+        } else {
+          disagreeCount++;
+          if(Math.abs(a)===2 && Math.abs(ps)===2) strongDisagree++;
+        }
+      }
+      perIssue.push({i, issue:ISSUES[i], user:a, party:ps, sim});
+    });
+    const pct = count>0 ? Math.round(total/count*100) : 50;
+    return {party:p, pct, agreeCount, disagreeCount, strongAgree, strongDisagree, perIssue, count};
+  }).sort((a,b)=>b.pct-a.pct);
+}
+
+/* ----------------------------------------------------------------
+   RESULTS UI
+---------------------------------------------------------------- */
+function showResults(demo){
+  if(demo){
+    // fill with sample centre-left-ish answers
+    answers = [1,2,2,0,-2,2,2,-1,1,1,2,-1,2,2,2,0,1,2,2,-2,2,2,0,-2,2];
+  }
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("intro").classList.add("hidden");
+  document.getElementById("results").classList.remove("hidden");
+
+  const res = computeMatches();
+  const top = res[0];
+  const answered = answers.filter(a=>a!==undefined && a!==null).length;
+  document.getElementById("summary").innerHTML =
+    `You answered <strong>${answered}</strong> of ${QUESTIONS.length} questions. Top match: <strong style="color:${top.party.color}">${top.party.name}</strong> (${top.pct}% alignment). Runner-up: <strong>${res[1].party.name}</strong> (${res[1].pct}%).`;
+
+  renderRank(res);
+  renderBar(res);
+  renderRadar(res);
+  renderIssueTable(res[0]);
+  renderAnswerTable();
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderRank(res){
+  const el = document.getElementById("rankList");
+  el.innerHTML = res.map((r,i)=>{
+    const top = i===0;
+    return `<div class="rank ${top?'top':''}">
+      <div class="num">${i+1}</div>
+      <div>
+        <div><span class="name" style="color:${r.party.color}">${r.party.name}</span><span class="short">${r.party.short}${r.party.independent?' · independent':''}</span></div>
+        <div class="bar"><div style="width:${r.pct}%;background:${r.party.color}"></div></div>
+      </div>
+      <div class="pct" style="color:${top?r.party.color:'var(--muted)'}">${r.pct}%</div>
+    </div>`;
+  }).join("");
+}
+
+function renderBar(res){
+  const W = 880, rowH = 28, leftPad = 150, rightPad = 60, topPad = 10;
+  const H = topPad*2 + rowH * res.length;
+  const maxBarW = W - leftPad - rightPad;
+  const rows = res.map((r,i)=>{
+    const y = topPad + i*rowH + rowH/2;
+    const bw = (r.pct/100)*maxBarW;
+    return `
+      <text x="${leftPad-10}" y="${y+4}" text-anchor="end" fill="#cbd5ea" font-size="12" font-family="system-ui">${escapeHtml(r.party.short)}</text>
+      <rect x="${leftPad}" y="${y-9}" width="${maxBarW}" height="18" fill="#0f1831" rx="4"/>
+      <rect x="${leftPad}" y="${y-9}" width="${bw}" height="18" fill="${r.party.color}" rx="4"/>
+      <text x="${leftPad+bw+6}" y="${y+4}" fill="#cbd5ea" font-size="12" font-family="system-ui">${r.pct}%</text>
+    `;
+  }).join("");
+  document.getElementById("barChart").innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMinYMin meet" style="max-width:100%;display:block">
+       ${rows}
+     </svg>`;
+}
+
+function renderRadar(res){
+  const top3 = res.slice(0,3);
+  const n = ISSUES.length;
+  const cx = 320, cy = 320, R = 240;
+  // rings
+  let rings = "";
+  for(let k=1;k<=4;k++){
+    const pts = [];
+    for(let i=0;i<n;i++){
+      const ang = -Math.PI/2 + 2*Math.PI*i/n;
+      const r = R*k/4;
+      pts.push(`${cx + r*Math.cos(ang)},${cy + r*Math.sin(ang)}`);
+    }
+    rings += `<polygon points="${pts.join(" ")}" fill="none" stroke="#27324f" stroke-width="1"/>`;
+  }
+  // axis lines + labels
+  let axes = "";
+  for(let i=0;i<n;i++){
+    const ang = -Math.PI/2 + 2*Math.PI*i/n;
+    const x2 = cx + R*Math.cos(ang), y2 = cy + R*Math.sin(ang);
+    axes += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#27324f" stroke-width="0.5"/>`;
+    const lx = cx + (R+16)*Math.cos(ang), ly = cy + (R+16)*Math.sin(ang);
+    const anchor = Math.abs(Math.cos(ang))<0.3 ? "middle" : (Math.cos(ang)>0 ? "start" : "end");
+    const label = ISSUES[i].label;
+    const short = label.length>22 ? label.slice(0,20)+"…" : label;
+    axes += `<text x="${lx}" y="${ly+3}" text-anchor="${anchor}" fill="#9aa6bf" font-size="10" font-family="system-ui">${escapeHtml(short)}</text>`;
+  }
+  // polygon helper: values in -2..2 → radius 0..R (centre=0 value, edge=+2, inner ring at -2 not used, plot absolute alignment with user)
+  // Here we show party score: map from -2..2 to 0..R
+  function polyFor(scores,color,opacity,strokeOnly){
+    const pts = [];
+    for(let i=0;i<n;i++){
+      const ang = -Math.PI/2 + 2*Math.PI*i/n;
+      const v = (scores[i]+2)/4; // 0..1
+      const r = R*v;
+      pts.push(`${cx + r*Math.cos(ang)},${cy + r*Math.sin(ang)}`);
+    }
+    const fill = strokeOnly? "none" : color;
+    return `<polygon points="${pts.join(" ")}" fill="${fill}" fill-opacity="${opacity}" stroke="${color}" stroke-width="2"/>`;
+  }
+  // User polygon — use their answers (skipped/neutral → 0)
+  const userScores = answers.map(a => (a===null||a===undefined)?0:a);
+  let polys = polyFor(userScores, "#e8ecf5", 0.12, false);
+  const colors = top3.map(r=>r.party.color);
+  top3.forEach((r,i)=>{
+    polys += polyFor(r.party.scores, r.party.color, 0.0, true);
+  });
+  // centre marker (score = 0)
+  polys += `<circle cx="${cx}" cy="${cy}" r="3" fill="#9aa6bf"/>`;
+
+  document.getElementById("radarChart").innerHTML =
+    `<svg viewBox="0 0 640 640" width="100%" style="max-width:640px;display:block;margin:0 auto">
+       ${rings}${axes}${polys}
+     </svg>`;
+
+  const legend = `<span class="chip me">You</span>` +
+    top3.map(r=>`<span class="chip" style="border-color:${r.party.color};color:${r.party.color}">${escapeHtml(r.party.short)} (${r.pct}%)</span>`).join("");
+  document.getElementById("radarLegend").innerHTML = `&nbsp; ${legend}`;
+}
+
+function renderIssueTable(top){
+  const rows = top.perIssue.map(x=>{
+    const dist = Math.abs(x.user - x.party);
+    let tag;
+    if(dist<=1) tag = `<span class="chip me">aligned</span>`;
+    else if(dist===2) tag = `<span class="chip">partial</span>`;
+    else tag = `<span class="chip strong">differ</span>`;
+    return `<tr>
+      <td>${escapeHtml(x.issue.label)}</td>
+      <td>${fmtScore(x.user)}</td>
+      <td>${fmtScore(x.party)}</td>
+      <td>${tag}</td>
+    </tr>`;
+  }).join("");
+  document.getElementById("issueTable").innerHTML =
+    `<table><thead><tr><th>Issue</th><th>Your view</th><th>${escapeHtml(top.party.short)}</th><th>Alignment</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderAnswerTable(){
+  const rows = QUESTIONS.map((q,i)=>{
+    const a = answers[i];
+    return `<tr><td>${i+1}</td><td>${escapeHtml(q.text)}</td><td>${fmtScore(a)}</td></tr>`;
+  }).join("");
+  document.getElementById("answerTable").innerHTML =
+    `<table><thead><tr><th>#</th><th>Question</th><th>You</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/* ----------------------------------------------------------------
+   HELPERS
+---------------------------------------------------------------- */
+function fmtScore(v){
+  if(v===null) return `<span class="muted">skipped</span>`;
+  if(v===undefined) return `<span class="muted">—</span>`;
+  const map={"-2":"Strongly disagree","-1":"Disagree","0":"Neutral","1":"Agree","2":"Strongly agree"};
+  const col={"-2":"#ef4444","-1":"#f97316","0":"#9aa6bf","1":"#10b981","2":"#34d399"}[String(v)];
+  return `<span style="color:${col};font-weight:600">${map[String(v)]}</span>`;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
+
+/* ----------------------------------------------------------------
+   EXPORT
+---------------------------------------------------------------- */
+function exportCSV(){
+  const res = computeMatches();
+  let csv = "rank,party,short,match_percent,strong_agreements,strong_disagreements\n";
+  res.forEach((r,i)=>{
+    csv += `${i+1},"${r.party.name.replace(/"/g,'""')}",${r.party.short},${r.pct},${r.strongAgree},${r.strongDisagree}\n`;
+  });
+  csv += "\n# Your answers\n#,question,your_score\n";
+  QUESTIONS.forEach((q,i)=>{
+    const a = answers[i];
+    csv += `${i+1},"${q.text.replace(/"/g,'""')}",${a===null?"skipped":(a===undefined?"":a)}\n`;
+  });
+  download("west-scotland-2026-result.csv", csv, "text/csv");
+}
+function exportJSON(){
+  const res = computeMatches();
+  const data = {
+    timestamp: new Date().toISOString(),
+    region: "West Scotland",
+    election: "Scottish Parliament 2026-05-07",
+    answers: QUESTIONS.map((q,i)=>({id:q.id, text:q.text, score:answers[i] ?? null})),
+    ranking: res.map((r,i)=>({rank:i+1, party:r.party.name, short:r.party.short, percent:r.pct, strongAgree:r.strongAgree, strongDisagree:r.strongDisagree}))
+  };
+  download("west-scotland-2026-result.json", JSON.stringify(data,null,2), "application/json");
+}
+function download(filename, content, type){
+  const blob = new Blob([content], {type});
+  const url  = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+function copyShareLink(){
+  // Encode answers as compact string: -2→a, -1→b, 0→c, 1→d, 2→e, skip→_, unanswered→-
+  const map = {"-2":"a","-1":"b","0":"c","1":"d","2":"e"};
+  const enc = answers.map(a=>{
+    if(a===null) return "_";
+    if(a===undefined) return "-";
+    return map[String(a)];
+  }).join("");
+  const url = `${location.origin}${location.pathname}#a=${enc}`;
+  navigator.clipboard?.writeText(url).then(
+    ()=>alert("Shareable link copied to clipboard.\n\nOpening the link restores these answers."),
+    ()=>prompt("Copy this shareable link:", url)
+  );
+}
+function decodeHash(){
+  const m = location.hash.match(/a=([a-e_\-]{1,40})/);
+  if(!m) return false;
+  const s = m[1];
+  const inv = {"a":-2,"b":-1,"c":0,"d":1,"e":2,"_":null,"-":undefined};
+  const parsed = s.split("").map(ch=>inv[ch]);
+  if(parsed.length!==QUESTIONS.length) return false;
+  answers = parsed;
+  return true;
+}
+
+/* ----------------------------------------------------------------
+   INIT
+---------------------------------------------------------------- */
+(function init(){
+  if(decodeHash()){
+    showResults(false);
+  }
+})();
+</script>
+</body>
+</html>
